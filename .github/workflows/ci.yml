@@ -7,20 +7,18 @@ jobs:
       matrix:
         java: [11]
         os: [ubuntu-latest]
-        nodejs-version: [12]
-        python-version: [3.8]
-        docker-version: [19.09]
-        docker-channel: [stable]
+        nodejs-version: [20]
+        python-version: ['3.12']
         #os: [ubuntu-latest, macos-latest] macOS doesn't support by docker plugin
     name: Java ${{ matrix.java }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
 
     steps:
       - name: Git clone
-        uses: actions/checkout@v1
+        uses: actions/checkout@v4
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v1
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install / upgrade pip
@@ -28,37 +26,19 @@ jobs:
       - name: Install HTTPie
         run: pip install --upgrade httpie
 
-      - name: Setup Docker ${{ matrix.docker-channel }} ${{ matrix.docker-version }}
-        uses: docker-practice/actions-setup-docker@master
-        with:
-          docker_version: ${{ matrix.docker-version }}
-          docker_channel: ${{ matrix.docker-channel }}
-
       - name: Setup NodeJS ${{ matrix.nodejs-version }}
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.nodejs-version }}
-      - name: Cache npm ${{ matrix.nodejs-version }} deps
-        uses: actions/cache@v1
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-${{ matrix.os }}-npm-
-          restore-keys: |
-            ${{ runner.os }}-${{ matrix.os }}-npm-
       - name: Install npm apps (wait-port)
         run: npm install -g wait-port
 
       - name: Setup java ${{ matrix.java }}
-        uses: actions/setup-java@v1
+        uses: actions/setup-java@v4
         with:
+          distribution: temurin
           java-version: ${{ matrix.java }}
-      - name: Cache maven deps ~/.m2/repository
-        uses: actions/cache@v1
-        with:
-          path: ~/.m2/repository
-          key: ${{ runner.os }}-${{ matrix.os }}-maven-
-          restore-keys: |
-            ${{ runner.os }}-${{ matrix.os }}-maven-
+          cache: maven
       - name: Build maven apps
         run: |
           cd $GITHUB_WORKSPACE && ./mvnw clean package
